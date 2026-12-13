@@ -1,0 +1,98 @@
+# Source of truth for AppClipSample.xcodeproj. After editing, regenerate from
+# this folder with `xcodegen generate` and commit both files.
+#
+# An App Clip that uses OneStepSDK alone: no OneStepUIKit, no other packages.
+# It pins the `-core` build of the SDK, which has no HealthKit references.
+# App Clips cannot use HealthKit.
+name: AppClipSample
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/AppClipSample.xcconfig
+  Release: Config/AppClipSample.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+packages:
+  OneStepSDK:
+    url: https://github.com/OneStepRND/onestep-sdk-ios
+    exactVersion: 2.4.16-core
+targets:
+  # The full app an App Clip ships inside. The App Store requires one; it is a
+  # stub here so the Clip stays the subject.
+  AppClipSampleHost:
+    type: application
+    platform: iOS
+    sources:
+      - HostApp
+    dependencies:
+      - target: AppClipSampleClip
+        embed: true
+        codeSign: true
+        copy:
+          destination: productsDirectory
+          subpath: $(CONTENTS_FOLDER_PATH)/AppClips
+    entitlements:
+      path: HostApp/Host.entitlements
+      properties:
+        # Names the App Clip this app ships with.
+        com.apple.developer.associated-appclip-app-identifiers:
+          - $(AppIdentifierPrefix)$(APP_BUNDLE_ID).Clip
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: OneStep Clip Host
+  AppClipSampleClip:
+    type: application.on-demand-install-capable
+    platform: iOS
+    sources:
+      - Clip
+    dependencies:
+      - package: OneStepSDK
+        product: OneStepSDK
+    entitlements:
+      path: Clip/Clip.entitlements
+      properties:
+        # Names the full app this App Clip belongs to.
+        com.apple.developer.parent-application-identifiers:
+          - $(AppIdentifierPrefix)$(APP_BUNDLE_ID)
+        # Replace example.com with the domain your invocation URLs use.
+        com.apple.developer.associated-domains:
+          - appclips:example.com
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).Clip
+        INFOPLIST_FILE: Clip/Info.plist
+  AppClipSampleClipTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - ClipTests
+    dependencies:
+      - target: AppClipSampleClip
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).Clip.Tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/AppClipSampleClip.app/AppClipSampleClip
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  AppClipSampleClip:
+    build:
+      targets:
+        AppClipSampleClip: all
+    test:
+      targets:
+        - AppClipSampleClipTests
+  AppClipSampleHost:
+    build:
+      targets:
+        AppClipSampleHost: all

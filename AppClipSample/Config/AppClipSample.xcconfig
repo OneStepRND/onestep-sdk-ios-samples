@@ -1,0 +1,16 @@
+// Shared build settings for AppClipSample. Committed; holds no secrets.
+//
+// To run on a device, create Config/Local.xcconfig next to this file (it is
+// gitignored) and set your own values there:
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   APP_BUNDLE_ID = com.yourcompany.yourapp
+//   ONESTEP_API_KEY = <the API key OneStep issued you>
+//
+// The Clip's bundle id is derived as $(APP_BUNDLE_ID).Clip, as App Store
+// Connect requires.
+
+APP_BUNDLE_ID = com.example.OneStepAppClipSample
+ONESTEP_API_KEY =
+
+#include? "Local.xcconfig"

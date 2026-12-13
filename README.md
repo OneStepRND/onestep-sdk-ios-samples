@@ -8,6 +8,7 @@ This repository contains sample iOS applications demonstrating how to integrate 
 - Data enrichment with metadata, norms, and insights
 - Background monitoring
 - Customizable UI components (UIKit)
+- An App Clip that records with the SDK alone ([AppClipSample](AppClipSample))
 
 ## Getting Started
 

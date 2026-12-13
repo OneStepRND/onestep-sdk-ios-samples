@@ -60,3 +60,8 @@ fastlane/screenshots
 # *.cert
 # *.mobileprovision
 .DS_Store
+
+# AppClipSample: per-developer signing and API key
+AppClipSample/Config/Local.xcconfig
+# AppClipSample pins one binary package by exact version; no lockfile to keep in step
+AppClipSample/AppClipSample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved

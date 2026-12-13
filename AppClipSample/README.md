@@ -38,4 +38,4 @@ xcodebuild test -project AppClipSample.xcodeproj -scheme AppClipSampleClip \
   -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO
 ```
 
-CI runs these tests on every change and weekly.
+Run them, and build the `AppClipSampleHost` scheme the same way, after every change to the sample or its SDK pin.

@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/OneStepRND/onestep-sdk-ios",
       "state" : {
-        "revision" : "43c14c53ff0b4e0b8c0714bf5fbd0d36709bccad",
-        "version" : "2.0.7-rc2"
+        "revision" : "93237d68012d01c18c68d7cc9225968c252da80c",
+        "version" : "2.4.22"
       }
     },
     {
@@ -15,17 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/OneStepRND/onestep-uikit-ios-spm",
       "state" : {
-        "revision" : "c279ee724c3a12d06c931818e90a11b6b08c2a84",
-        "version" : "2.0.7-rc2"
-      }
-    },
-    {
-      "identity" : "swiftygif",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/alexiscreuzot/SwiftyGif.git",
-      "state" : {
-        "revision" : "4430cbc148baa3907651d40562d96325426f409a",
-        "version" : "5.4.5"
+        "revision" : "965392da5b6465733aa99000fce7ae22ecadcb02",
+        "version" : "2.4.22"
       }
     }
   ],

@@ -570,7 +570,7 @@
 			repositoryURL = "https://github.com/OneStepRND/onestep-sdk-ios";
 			requirement = {
 				kind = exactVersion;
-				version = "2.4.16-core";
+				version = "2.4.22-core";
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

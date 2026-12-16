@@ -1,0 +1,51 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Asia/Jerusalem",
+  "schedule": ["before 9am on monday"],
+  "labels": ["dependencies"],
+  "enabledManagers": ["custom.regex", "github-actions"],
+  "ignorePaths": ["OneStepUIKitExample.xcodeproj/**", "OneStepUIKitExample/**"],
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The OneStep SDK exact-version pin in each sample's Xcode project.",
+      "managerFilePatterns": ["/(^|/)project\\.pbxproj$/"],
+      "matchStrings": [
+        "repositoryURL = \"https://github\\.com/OneStepRND/onestep-sdk-ios(?:\\.git)?\";\\s*requirement = \\{\\s*kind = exactVersion;\\s*version = \"?(?<currentValue>[0-9A-Za-z.\\-]+)\"?;"
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "OneStepRND/onestep-sdk-ios",
+      "packageNameTemplate": "OneStepRND/onestep-sdk-ios",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-(?<compatibility>core))?$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Bump the OneStep SDK in all three samples in one PR, as soon as it ships.",
+      "matchPackageNames": ["OneStepRND/onestep-sdk-ios"],
+      "groupName": "OneStep SDK",
+      "schedule": ["at any time"]
+    },
+    {
+      "description": "Merge OneStep SDK minor and patch bumps once CI passes. Renovate merges the PR itself (not GitHub auto-merge), so a ruleset bypass for Renovate is enough to let it merge.",
+      "matchPackageNames": ["OneStepRND/onestep-sdk-ios"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    },
+    {
+      "description": "A major OneStep SDK bump changes the API: a person reviews and merges it.",
+      "matchPackageNames": ["OneStepRND/onestep-sdk-ios"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "GitHub Actions in one PR.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

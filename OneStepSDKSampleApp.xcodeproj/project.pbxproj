@@ -11,7 +11,7 @@
 		FA3F90A82C60FDFF003BEF25 /* PermissionsUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3F90A72C60FDFF003BEF25 /* PermissionsUtils.swift */; };
 		FA3F90AA2C617286003BEF25 /* NetworkConnectionMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3F90A92C617286003BEF25 /* NetworkConnectionMonitor.swift */; };
 		FA3F90AC2C617B48003BEF25 /* ActivityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3F90AB2C617B48003BEF25 /* ActivityIndicator.swift */; };
-		FA5DEC822C6A6E5A00C7BF71 /* OneStepSDKiOS in Frameworks */ = {isa = PBXBuildFile; productRef = FA5DEC812C6A6E5A00C7BF71 /* OneStepSDKiOS */; };
+		FA5DEC822C6A6E5A00C7BF71 /* OneStepSDK in Frameworks */ = {isa = PBXBuildFile; productRef = FA5DEC812C6A6E5A00C7BF71 /* OneStepSDK */; };
 		FA8139022C5BADC500F23218 /* OneStepSDK_SampleAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8139012C5BADC500F23218 /* OneStepSDK_SampleAppApp.swift */; };
 		FA8139042C5BADC500F23218 /* RecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8139032C5BADC500F23218 /* RecorderView.swift */; };
 		FA8139062C5BADC600F23218 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FA8139052C5BADC600F23218 /* Assets.xcassets */; };
@@ -37,7 +37,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FA5DEC822C6A6E5A00C7BF71 /* OneStepSDKiOS in Frameworks */,
+				FA5DEC822C6A6E5A00C7BF71 /* OneStepSDK in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,7 +118,7 @@
 			);
 			name = OneStepSDKSampleApp;
 			packageProductDependencies = (
-				FA5DEC812C6A6E5A00C7BF71 /* OneStepSDKiOS */,
+				FA5DEC812C6A6E5A00C7BF71 /* OneStepSDK */,
 			);
 			productName = OneStepSDKPackageFRMWK_SampleApp;
 			productReference = FA8138FE2C5BADC500F23218 /* OneStepSDKSampleApp.app */;
@@ -407,16 +407,16 @@
 			repositoryURL = "https://github.com/OneStepRND/onestep-sdk-ios";
 			requirement = {
 				kind = exactVersion;
-				version = "2.0.7-rc2";
+				version = 2.4.22;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		FA5DEC812C6A6E5A00C7BF71 /* OneStepSDKiOS */ = {
+		FA5DEC812C6A6E5A00C7BF71 /* OneStepSDK */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = FA5DEC802C6A6E5A00C7BF71 /* XCRemoteSwiftPackageReference "onestep-sdk-ios" */;
-			productName = OneStepSDKiOS;
+			productName = OneStepSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/OneStepRND/onestep-sdk-ios",
       "state" : {
-        "revision" : "43c14c53ff0b4e0b8c0714bf5fbd0d36709bccad",
-        "version" : "2.0.7-rc2"
+        "revision" : "93237d68012d01c18c68d7cc9225968c252da80c",
+        "version" : "2.4.22"
       }
     }
   ],

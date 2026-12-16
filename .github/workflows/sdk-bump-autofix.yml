@@ -1,0 +1,116 @@
+name: SDK bump autofix
+
+# When Build samples fails on Renovate's OneStep SDK pull request, Claude adapts the sample sources
+# to the new SDK API and this workflow pushes the fix to that pull request's branch. It runs only
+# for Renovate's own branches in this repository, never for forks or other branches. The fix
+# commit is not by Renovate, so Renovate stops updating and automerging the pull request: a person
+# reviews it. OneStepUIKitExample is out of scope: public CI cannot fetch its private package.
+on:
+  workflow_run:
+    workflows: [Build samples]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: sdk-bump-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  autofix:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'renovate[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(fromJSON('["renovate/onestep-sdk", "renovate/major-onestep-sdk"]'), github.event.workflow_run.head_branch)
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: write
+    env:
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+          persist-credentials: false
+
+      - name: Fix the samples for the new SDK
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          allowed_bots: renovate[bot]
+          prompt: |
+            Renovate bumped the OneStep iOS SDK (https://github.com/OneStepRND/onestep-sdk-ios) in
+            this repository of public sample apps, and the samples no longer build.
+
+            Task: make these three samples build again against the new SDK version:
+              xcodebuild build -project OneStepSDKSampleApp.xcodeproj -scheme OneStepSDKSampleApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+              xcodebuild build -project BackgroundSampleApp.xcodeproj -scheme BackgroundSampleApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+              xcodebuild build -project AppClipSample/AppClipSample.xcodeproj -scheme AppClipSampleHost -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+            - Read the compiler errors, then change the sample code to use the new SDK API. Use the
+              real API from the resolved SDK package. Do not guess or stub it.
+            - Keep each sample's behavior and structure. Make the smallest change that compiles.
+
+            Rules:
+            - Edit only Swift files under OneStepSDK_SampleApp/, BackgroundSampleApp/,
+              AppClipSample/HostApp/, AppClipSample/Clip/ and AppClipSample/ClipTests/, and the
+              project.pbxproj of those three projects when a file must be added or removed.
+            - Do not change the OneStep SDK pin (repositoryURL, kind or version) in any
+              project.pbxproj. Do not touch OneStepUIKitExample, OneStepSamples.xcworkspace,
+              .github/, renovate.json or README.md. Add no package dependencies.
+            - Never add credentials: no client tokens, API keys, identity-verification values or
+              patient ids, in code, comments, plists or xcconfig files. Do not create or read
+              AppClipSample/Config/Local.xcconfig.
+            - Never log patient data (PHI). No print, os_log, Logger call or alert may include
+              patient or user ids, health or gait values, or the text of an SDK error message. Log
+              an error by its type or case only.
+            - Do not commit or push. The workflow commits your changes.
+            - Finish only when all three commands above pass. If you cannot make them pass, stop
+              and explain which API change blocks you.
+          claude_args: >-
+            --max-turns 50
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(xcodebuild:*),Bash(git diff:*),Bash(git status:*)"
+            --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(git reset:*),WebFetch,WebSearch"
+
+      - name: Build every sample
+        run: |
+          build() {
+            xcodebuild build -project "$1" -scheme "$2" \
+              -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+          }
+          build OneStepSDKSampleApp.xcodeproj OneStepSDKSampleApp
+          build BackgroundSampleApp.xcodeproj BackgroundSampleApp
+          build AppClipSample/AppClipSample.xcodeproj AppClipSampleHost
+
+      - name: Push the fix and rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sources='^(OneStepSDK_SampleApp|BackgroundSampleApp|AppClipSample/(HostApp|Clip|ClipTests))/.+\.swift$'
+          projects='^(OneStepSDKSampleApp|BackgroundSampleApp|AppClipSample/AppClipSample)\.xcodeproj/(project\.pbxproj|project\.xcworkspace/xcshareddata/swiftpm/Package\.resolved)$'
+          outside=$(git diff --name-only HEAD | grep -Ev "$sources|$projects" || true)
+          if [ -n "$outside" ]; then
+            echo "::error::The fix changed files outside the sample sources:"
+            echo "$outside"
+            exit 1
+          fi
+          if git diff -U0 HEAD -- '*.pbxproj' | grep -Eq '^[-+][[:space:]]*(repositoryURL|kind|version) ='; then
+            echo "::error::The fix changed a package pin in project.pbxproj."
+            exit 1
+          fi
+          git add -u
+          git ls-files --others --exclude-standard | grep -E "$sources" | while IFS= read -r file; do
+            git add -- "$file"
+          done
+          if git diff --cached --quiet; then
+            echo "No source change was needed."
+            exit 0
+          fi
+          git -c user.name='claude[bot]' -c user.email='41898282+claude[bot]@users.noreply.github.com' \
+            commit -m "Fix: Adapt the samples to the new OneStep SDK API"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          gh workflow run build.yml --ref "$BRANCH"

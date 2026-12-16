@@ -19,7 +19,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // from Keychain automatically.
         _ = OneStep.initialize(
             onAuthLost: { error in
-                print("OneStep auth lost: \(error)")
+                print("OneStep auth lost: \(String(describing: type(of: error)))")
             }
         )
         return true

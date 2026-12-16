@@ -28,7 +28,7 @@ enum ClipSDK {
         ])
         let initResult = OneStep.initialize(
             onAuthLost: { error in
-                log.error("OneStep auth lost: \(String(describing: error), privacy: .private)")
+                log.error("OneStep auth lost: \(String(describing: type(of: error)), privacy: .public)")
             },
             configuration: configuration
         )

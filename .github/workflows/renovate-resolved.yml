@@ -1,0 +1,57 @@
+name: Refresh Package.resolved
+
+# Renovate bumps the OneStep SDK pin in each project.pbxproj but cannot update Xcode's
+# Package.resolved. On Renovate's own branches in this repository, this resolves packages and
+# pushes the refreshed lockfiles to the pull request. Renovate ignores this commit's author
+# (gitIgnoredAuthors), so it keeps the pull request up to date and can still automerge it. A push
+# with GITHUB_TOKEN starts no workflow, so this dispatches Build samples for the new commit.
+on:
+  pull_request:
+    paths:
+      - '**/project.pbxproj'
+
+permissions: {}
+
+concurrency:
+  group: sdk-bump-${{ github.head_ref }}
+
+jobs:
+  resolve:
+    if: >-
+      startsWith(github.head_ref, 'renovate/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    env:
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      - name: Resolve packages
+        run: |
+          for project in OneStepSDKSampleApp.xcodeproj BackgroundSampleApp.xcodeproj; do
+            xcodebuild -resolvePackageDependencies -project "$project"
+          done
+
+      - name: Push the refreshed Package.resolved and rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          git add -- \
+            OneStepSDKSampleApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved \
+            BackgroundSampleApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          if git diff --cached --quiet; then
+            echo "Package.resolved is already current."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Chore: Refresh Package.resolved for the dependency update"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          gh workflow run build.yml --ref "$BRANCH"

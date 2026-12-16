@@ -1,0 +1,46 @@
+name: Build samples
+
+# Builds every sample the way a client would after cloning: no Local.xcconfig, no signing and no
+# credentials. The apps compile for the iOS Simulator but do not connect. CI never needs or
+# receives OneStep credentials. OneStepUIKitExample is not built: it pins a private package that
+# public CI cannot fetch.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: ${{ matrix.scheme }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: OneStepSDKSampleApp.xcodeproj
+            scheme: OneStepSDKSampleApp
+          - project: BackgroundSampleApp.xcodeproj
+            scheme: BackgroundSampleApp
+          - project: AppClipSample/AppClipSample.xcodeproj
+            scheme: AppClipSampleHost
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build for the iOS Simulator
+        run: |
+          xcodebuild build \
+            -project "${{ matrix.project }}" \
+            -scheme "${{ matrix.scheme }}" \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO

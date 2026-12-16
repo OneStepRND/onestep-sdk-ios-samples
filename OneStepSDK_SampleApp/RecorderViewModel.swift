@@ -51,8 +51,8 @@ class RecorderViewModel: ObservableObject {
                     print("OneStep Recorder is ready for use")
                     recordingInProgress = false
                     uiState = "Idle"
-                case .recording(let uuid):
-                    print("OneStep Recorder in progress - measurement id=\(uuid)")
+                case .recording:
+                    print("OneStep Recorder in progress")
                     recordingInProgress = true
                     uiState = "Recording"
                 case .finishedRecording:
@@ -87,7 +87,7 @@ class RecorderViewModel: ObservableObject {
                     analyzingInProgress = false
                     uiState = "Result Available"
                 case .error(let errorType):
-                    print("Error occurred during analysis: \(errorType)")
+                    print("Error occurred during analysis: \(errorType.error.rawValue)")
                     analyzingInProgress = false
                     uiState = "Error"
                 default:
@@ -223,19 +223,19 @@ class RecorderViewModel: ObservableObject {
         for param in focusParams {
             if let value = measurement.parameters?[param.rawValue] {
                 if let metadata = motionService.getParameterMetadata(by: param) {
-                    print("\(metadata.displayName): \(value) \(metadata.units ?? "")")
+                    print("\(metadata.displayName) is available")
                 } else {
-                    print("\(param.rawValue): \(value)")
+                    print("\(param.rawValue) is available")
                 }
 
-                if let withinNorms = motionService.isWithinNorm(param: param, value: value) {
-                    print("Within norms?: \(withinNorms ? "Yes" : "No")")
+                if motionService.isWithinNorm(param: param, value: value) != nil {
+                    print("Within norms?: evaluated")
                 } else {
                     print("Within norms?: N/A")
                 }
 
-                if let score = motionService.discreteScore(for: param, value: value) {
-                    print("Score (red-yellow-green): \(score)")
+                if motionService.discreteScore(for: param, value: value) != nil {
+                    print("Score (red-yellow-green): evaluated")
                 } else {
                     print("Score (red-yellow-green): N/A")
                 }
@@ -251,13 +251,13 @@ class RecorderViewModel: ObservableObject {
             if measurementInsights.isEmpty {
                 print("Insights are not available")
             } else {
-                for insight in measurementInsights.prefix(3) {
-                    print("Insight: \(insight.textMarkdown) - type=\(insight.insightType) - intent=\(insight.intent) - param?=\(insight.paramName ?? "N/A")")
+                for _ in measurementInsights.prefix(3) {
+                    print("Insight received")
                     print("---")
                 }
             }
         } catch {
-            print("Failed to get insights: \(error.localizedDescription)")
+            print("Failed to get insights: \(String(describing: type(of: error)))")
         }
     }
 
@@ -288,7 +288,7 @@ class RecorderViewModel: ObservableObject {
 
         // Calculate average walk score
         let walkScores = records.compactMap { $0.parameters?[OSTParamName.walkingWalkScore.rawValue] }
-        let averageWalkScore = walkScores.isEmpty ? 0 : walkScores.reduce(0, +) / Double(walkScores.count)
-        print("Your weekly walk score: \(averageWalkScore) (based on \(walkScores.count) walks)")
+        _ = walkScores.isEmpty ? 0 : walkScores.reduce(0, +) / Double(walkScores.count)
+        print("Weekly walk score calculated")
     }
 }

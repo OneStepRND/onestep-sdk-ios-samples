@@ -20,7 +20,7 @@ class UIKitExampleAppDelegate: UIResponder, UIApplicationDelegate {
         // from Keychain automatically.
         _ = OneStep.initialize(
             onAuthLost: { error in
-                print("OneStep auth lost: \(error)")
+                print("OneStep auth lost: \(String(describing: type(of: error)))")
             }
         )
         return true
@@ -101,7 +101,7 @@ struct OneStepUIKitExampleApp: App {
             Task { _ = await sdk.sync() }
             connected = true
         case .failure(let error):
-            print("OneStep setPatient failed: \(error)")
+            print("OneStep setPatient failed: \(String(describing: type(of: error)))")
             failedToConnect = true
         }
     }

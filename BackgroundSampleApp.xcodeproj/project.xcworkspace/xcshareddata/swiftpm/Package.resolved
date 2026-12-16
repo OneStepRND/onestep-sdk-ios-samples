@@ -1,0 +1,15 @@
+{
+  "originHash" : "748d792c669e051133318991a96659a5d3e30582ae31ec7f3907d03aeaddc507",
+  "pins" : [
+    {
+      "identity" : "onestep-sdk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/OneStepRND/onestep-sdk-ios",
+      "state" : {
+        "revision" : "93237d68012d01c18c68d7cc9225968c252da80c",
+        "version" : "2.4.22"
+      }
+    }
+  ],
+  "version" : 3
+}

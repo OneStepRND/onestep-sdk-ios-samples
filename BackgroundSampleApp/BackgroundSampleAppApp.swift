@@ -87,7 +87,7 @@ struct BackgroundSampleAppApp: App {
             }
             connected = true
         case .failure(let error):
-            print("OneStep setPatient failed: \(error)")
+            print("OneStep setPatient failed: \(String(describing: type(of: error)))")
             failedToConnect = true
         }
     }

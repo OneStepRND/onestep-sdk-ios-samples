@@ -12,7 +12,7 @@
 		FA08D2532C775C1900B6672D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FA08D2522C775C1900B6672D /* Assets.xcassets */; };
 		FA08D2562C775C1900B6672D /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FA08D2552C775C1900B6672D /* Preview Assets.xcassets */; };
 		FA19B7CB2D3E72960005511D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA19B7CA2D3E72960005511D /* AppDelegate.swift */; };
-		FA4EE1AD2C80D7BC00D54A9D /* OneStepSDKiOS in Frameworks */ = {isa = PBXBuildFile; productRef = FA4EE1AC2C80D7BC00D54A9D /* OneStepSDKiOS */; };
+		FA4EE1AD2C80D7BC00D54A9D /* OneStepSDK in Frameworks */ = {isa = PBXBuildFile; productRef = FA4EE1AC2C80D7BC00D54A9D /* OneStepSDK */; };
 		FA9B05B02C775E49000FFB5F /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9B05AF2C775E49000FFB5F /* MainView.swift */; };
 		FA9B05B82C7761EC000FFB5F /* BackgroundViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9B05B72C7761EC000FFB5F /* BackgroundViewModel.swift */; };
 /* End PBXBuildFile section */
@@ -35,7 +35,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FA4EE1AD2C80D7BC00D54A9D /* OneStepSDKiOS in Frameworks */,
+				FA4EE1AD2C80D7BC00D54A9D /* OneStepSDK in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,7 +107,7 @@
 			);
 			name = BackgroundSampleApp;
 			packageProductDependencies = (
-				FA4EE1AC2C80D7BC00D54A9D /* OneStepSDKiOS */,
+				FA4EE1AC2C80D7BC00D54A9D /* OneStepSDK */,
 			);
 			productName = BackgroundSampleApp;
 			productReference = FA08D24B2C775C1800B6672D /* BackgroundSampleApp.app */;
@@ -393,16 +393,16 @@
 			repositoryURL = "https://github.com/OneStepRND/onestep-sdk-ios";
 			requirement = {
 				kind = exactVersion;
-				version = "2.0.7-rc2";
+				version = 2.4.22;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		FA4EE1AC2C80D7BC00D54A9D /* OneStepSDKiOS */ = {
+		FA4EE1AC2C80D7BC00D54A9D /* OneStepSDK */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = FA4EE1AB2C80D7BC00D54A9D /* XCRemoteSwiftPackageReference "onestep-sdk-ios" */;
-			productName = OneStepSDKiOS;
+			productName = OneStepSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -19,7 +19,7 @@ Clone this repository and configure your API credentials here:
 ```swift
 // In AppDelegate — boot the SDK (no credentials yet)
 OneStep.registerBGTasks()
-_ = OneStep.initialize(onAuthLost: { error in print("auth lost: \(error)") })
+_ = OneStep.initialize(onAuthLost: { error in print("auth lost: \(type(of: error))") })
 
 // After the user is known — identify the patient
 let sdk = try OneStep.shared().get()

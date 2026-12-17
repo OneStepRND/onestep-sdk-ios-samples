@@ -16,13 +16,32 @@ concurrency:
   group: sdk-bump-${{ github.event.workflow_run.head_branch }}
 
 jobs:
-  autofix:
+  key:
     if: >-
       github.event.workflow_run.conclusion == 'failure' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.actor.login == 'renovate[bot]' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       contains(fromJSON('["renovate/onestep-sdk", "renovate/major-onestep-sdk"]'), github.event.workflow_run.head_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      present: ${{ steps.key.outputs.present }}
+    steps:
+      - id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::ANTHROPIC_API_KEY is not set, so Claude does not fix this bump. A person fixes it."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  autofix:
+    needs: key
+    if: needs.key.outputs.present == 'true'
     runs-on: macos-26
     timeout-minutes: 60
     permissions:
